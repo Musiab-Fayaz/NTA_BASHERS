@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id), pdfs=new Map(), ready=i=>i<128
+const $=id=>document.getElementById(id), pdfs=new Map(), ready=i=>i<128||i>=139&&i<papers.length
 let active=null, candidates=[],renderId=0
 function switchExam(x){let prev=e;e=x.selectedIndex;show(active?6:p);if(active){x.selectedIndex=e=prev}}
 function done(){return JSON.parse(localStorage.paperleafSolved||'{}')}
@@ -6,7 +6,7 @@ function retire(q){let h=done();h[q[4]]=1;localStorage.paperleafSolved=JSON.stri
 d.errors=d.errors||{}
 for(let i=0;i<8;i++)if(d['pyqMiss'+i]===false)retire(pool.find(q=>q[0]===84&&q[1]===[166,139,179,174,102,69,11,28][i]))
 function examOf(q){return q[0]<0?-q[0]:papers[q[0]][0]+1}
-function titleOf(i){let [x,y,t]=papers[i];return x?names[x]+' '+y+' · '+t:t+' · ExamGOAL'}
+function titleOf(i){if(i>=139)return mainTitle(papers[i])+" · ExamGOAL";let [x,y,t]=papers[i];return x?names[x]+' '+y+' · '+t:t+' · ExamGOAL'}
 function nameOf(q){if(q[0]<0)return 'Original exercise · '+q[2]+' #'+q[1];return titleOf(q[0])+' · '+q[2]+' Q'+q[1]}
 function missed(){let l=pool.filter(q=>d.errors[q[4]]&&(!e||examOf(q)==e));return l.length?'<details><summary>Missed questions ('+l.length+')</summary>'+l.map(q=>'<p>'+nameOf(q)+' · '+q[6]+'<br>'+(q[0]<0?exerciseHTML(q):a(papers[q[0]][3],'Source'))+' Key '+q[3]+'</p>').join('')+'</details>':''}
 const uniq=v=>[...new Set(v)]
@@ -15,7 +15,7 @@ function builder(mock){
 $('bodybox').innerHTML='<article><h3>'+(mock?'Choose a complete paper':'Build a practice set')+'</h3><div class=opts>'+(mock?'<label>Paper<select id=paper></select></label>':'<label>Subject<select id=subject></select></label><label>Chapter<select id=chapter></select></label><label>Source<select id=kind><option value="">All questions</option><option value="pyq">Past papers only</option><option value="new">Original exercises</option></select></label><label>Year<select id=year></select></label><label>Questions<select id=count></select></label>')+'</div><p id=info></p><button id=go class=go>'+(mock?'Begin mock':'Start random practice')+'</button><p id=feedback></p><small>'+(mock?'Practice scoring. Full papers include previously solved questions. Your timer runs while you review.':'1 min per question. Submit to record correct answers. Leave and resume from Dashboard. Your practice timer pauses when you leave. Automatically tagged chapters may contain errors. Difficulty estimates use question type, exam and past mistakes.')+'</small></article>'+((e<=1)?'<article><h3>NEET & AIPMT papers</h3><p>51 English papers from 1988–2026 are built in. Choose Past papers only for previous questions, or open Mock tests for a complete paper.</p><small>ExamGOAL editions and answer keys. QR-only answers are excluded from random practice and unscored in mocks. Older papers use a standard practice timer and scoring.</small></article>':'')
 let base=()=>pool.filter(q=>(!mock||q[0]>=0)&&ready(q[0])&&(!e||examOf(q)==e))
 function refresh(){
-if(mock){let ids=uniq(base().map(q=>q[0])).sort((i,j)=>papers[j][1]-papers[i][1]||i-j),old=$('paper').value;$('paper').innerHTML=ids.map(i=>'<option value="'+i+'">'+titleOf(i)+'</option>').join('');if(old&&ids.includes(+old))$('paper').value=old;candidates=base().filter(q=>q[0]==+$('paper').value);let i=+$('paper').value;$('info').textContent=candidates.length+' questions · 180 min · '+(papers[i][0]==2?'Section scoring with partial credit.':'+4 correct / −1 incorrect / 0 blank.'+(i==2?' One dropped item is unscored.':''))}
+if(mock){let ids=uniq(base().filter(q=>!$('mockYear')?.value||papers[q[0]][1]==$('mockYear').value).map(q=>q[0])).sort((i,j)=>papers[j][1]-papers[i][1]||i-j),old=$('paper').value;$('paper').innerHTML=ids.map(i=>'<option value="'+i+'">'+titleOf(i)+'</option>').join('');if(old&&ids.includes(+old))$('paper').value=old;candidates=base().filter(q=>q[0]==+$('paper').value);let i=+$('paper').value;$('info').textContent=candidates.length+' questions · 180 min · '+(i>=139?'ExamGOAL edition · Practice scoring +4 / −1. All sections included. Bonus and QR-only answers are unscored.':papers[i][0]==2?'Section scoring with partial credit.':'+4 correct / −1 incorrect / 0 blank.'+(i==2?' One dropped item is unscored.':''))}
 else{
 let h=done(),arr=base().filter(q=>!['skip','?','nonnegative'].includes(q[3]))
 opts('subject',uniq(arr.map(q=>q[2])).sort(),'All subjects')
@@ -33,8 +33,17 @@ $('info').textContent=n?n+' available · '+(n-fresh)+' past-paper · '+fresh+' o
 }
 $('go').disabled=!candidates.length
 }
-if(mock&&window.pickPaper!=null){$('paper').value=String(window.pickPaper);delete window.pickPaper}
-refresh();document.querySelectorAll('.opts select').forEach(x=>x.onchange=refresh)
+const requestedPaper=mock?window.pickPaper:null;delete window.pickPaper
+if(mock&&(e===2||!e)){
+ const year=document.createElement('select')
+ year.id='mockYear'
+ year.innerHTML='<option value="">All years</option>'+uniq(base().map(q=>papers[q[0]][1])).sort((a,b)=>b-a).map(v=>'<option>'+v+'</option>').join('')
+ const label=document.createElement('label')
+ label.textContent='Exam year'
+ label.append(year)
+ $('paper').parentElement.before(label)
+}
+refresh();if(requestedPaper!=null){$('paper').value=String(requestedPaper);refresh()}document.querySelectorAll('.opts select').forEach(x=>x.onchange=refresh)
 
 $('go').onclick=()=>{refresh();if(!candidates.length)return;if(mock)return begin(candidates.slice(),true);startPractice(draw(candidates,+$('count').value))}
 }
@@ -51,6 +60,20 @@ clock=setInterval(tick,1000);tick();if(active)display(active.index);$('bodybox')
 }
 async function picture(q,el){
 if(q[0]<0){if(el.id=='pic')$('screen').innerHTML=exerciseHTML(q);else el.outerHTML=exerciseHTML(q);return}
+if(q[0]>=139){
+ const [pack,offset,length]=q[7],url='main/'+pack+'.bin'
+ const response=await fetch(url,{headers:{Range:'bytes='+offset+'-'+(offset+length-1)}})
+ if(!response.ok)throw Error('Question image unavailable')
+ let buffer=await response.arrayBuffer()
+ if(response.status===200)buffer=buffer.slice(offset,offset+length)
+ if(buffer.byteLength!==length)throw Error('Incomplete image')
+ const blob=new Blob([buffer],{type:'image/webp'})
+ const reader=new FileReader()
+ reader.onload=()=>{el.src=reader.result}
+ reader.onerror=()=>{el.alt='Open the source paper to see this question.'}
+ reader.readAsDataURL(blob)
+ return
+}
 if(q[0]===84||q[0]===91){
  const key=q[4],group=key[1]
  try{
@@ -85,12 +108,12 @@ picture(q,img).catch(()=>img.onerror());$('prev').disabled=!i;$('next').disabled
 function multi(q){return q[0]==9&&q[1]>=5&&q[1]<=8||q[0]==11&&q[1]>=5&&q[1]<=9}
 function choices(){
 let {qs,index:i,answers:r}=active,q=qs[i],k=q[3],node=$('answers')
-if(k=='skip'){node.textContent='Dropped by NTA · unscored';return}
+if(k=='skip'){node.textContent='Dropped or bonus · unscored';return}
 if(/^[A-D|?]+$/.test(k)){let m=multi(q);node.innerHTML='<small>'+(m?'Select all correct choices':'Choose one answer')+'</small><div class=pick>'+[...'ABCD'].map(x=>'<button class="'+((r[i]||'').includes(x)?'sel':'')+'">'+x+'</button>').join('')+'</div>';node.querySelectorAll('button').forEach(b=>b.onclick=()=>{let x=b.textContent,v=r[i]||'';r[i]=m?(v.includes(x)?v.replace(x,''):[...v,x].sort().join('')):x;choices();palette()})}
 else{node.innerHTML='<label>Numerical answer <input id=num type=number step=any placeholder="Enter value"></label>';$('num').value=r[i]||'';$('num').oninput=()=>{r[i]=$('num').value;palette()}}
 }
 function palette(){feedback();$("progress").value=Object.values(active.answers).filter(Boolean).length;if(!active.mock)stash();let {qs,index:i,flags:f,answers:r}=active;$('flag').textContent=f[i]?'Unflag':'Flag';$('status').textContent=Object.values(r).filter(Boolean).length+' answered · '+Object.values(f).filter(Boolean).length+' flagged · Jump to question';$('grid').innerHTML=qs.map((q,j)=>'<button class="'+(i==j?'sel':r[j]?'filled':active.seen[j]?'visited':'')+(f[j]?' flag':'')+'" onclick="display('+j+')">'+(j+1)+'</button>').join('')}
-function sourceLink(q){if(q[0]<0)return "NTA BASHERS · Original exercise";return a((q[0]>=77?'neet/'+q[0]+'.pdf':papers[q[0]][3])+(q[0]>=0?'#page='+q[5]:''),'Source · p. '+q[5])}
+function sourceLink(q){if(q[0]<0)return "NTA BASHERS · Original exercise";return a((paperURL(q[0]))+(q[0]>=0?'#page='+q[5]:''),'Source · p. '+q[5])}
 function points(q,v){
 let k=q[3],adv=q[0]>=0&&examOf(q)==3,n=q[1],max=adv?(n<=4?3:q[0]==11&&n>=15?2:4):4
 if(k=='skip'||k=='?')return [0,0]
