@@ -8,7 +8,7 @@ function stateMap(){
  return m
 }
 function shelf(){
- return '<div class=exams>'+names.map((name,i)=>'<button class="'+(e==i+1?'sel':'')+'" onclick="e=e=='+(i+1)+'?0:'+(i+1)+';show(0)">'+icon(['Biology','Mathematics','Physics'][i])+' '+name+'</button>').join('')+'</div><div class=bar><select id=typeFilter aria-label="Edition" onchange="filter()"><option value="">All editions</option><option>Official</option><option>ExamGOAL</option></select><select id=stateFilter aria-label="Status" onchange="filter()"><option value="">All statuses</option><option>Unattempted</option><option>Attempted</option><option>Completed</option><option>Saved</option><option>Mock available</option></select></div>'
+ return '<div class=exams>'+names.map((name,i)=>'<button class="'+(e==i+1?'sel':'')+'" onclick="e=e=='+(i+1)+'?0:'+(i+1)+';show(0)">'+icon(['Biology','Mathematics','Physics'][i])+' '+name+'</button>').join('')+'</div>'+medicalTabs()+'<div class=bar><select id=typeFilter aria-label="Edition" onchange="filter()"><option value="">All editions</option><option>Official</option><option>ExamGOAL</option></select><select id=stateFilter aria-label="Status" onchange="filter()"><option value="">All statuses</option><option>Unattempted</option><option>Attempted</option><option>Completed</option><option>Saved</option><option>Mock available</option></select></div>'
 }
 function previewPaper(i){
  let x=papers[i],url=x[5]||paperURL(i)
@@ -23,9 +23,9 @@ function previewPaper(i){
 function filter(){
  let map=stateMap(),type=$('typeFilter').value,state=$('stateFilter').value,groups={}
  papers.forEach((x,i)=>{
- if(!match(x)||yr.value&&yr.value!=x[1]||type&&(type==='Official'?x[4]&&!x[5]:!x[4]))return
+ if(!inCollection(x)||yr.value&&yr.value!=x[1]||type&&(type==='Official'?x[4]&&!x[5]:!x[4]))return
  if(state&&!(state=='Saved'?d['s'+i]:state=='Mock available'?mockable.has(i):state==(map[i]||'Unattempted')))return
- if(!query.value.toLowerCase().trim().split(/\s+/).every(t=>(names[x[0]]+' '+x[1]+' '+x[2]).toLowerCase().includes(t)))return
+ if(!query.value.toLowerCase().trim().split(/\s+/).every(t=>((isAipmt(x)?'AIPMT':names[x[0]])+' '+x[1]+' '+x[2]).toLowerCase().includes(t)))return
  ;(groups[x[1]]??=[]).push(row(x,i,map))
  })
  results.innerHTML=Object.keys(groups).reverse().map((y,j)=>'<details '+(!j||query.value?'open':'')+'><summary>'+y+' · '+groups[y].length+' papers</summary>'+groups[y].join('')+'</details>').join('')||'<p>No matching papers in this collection.</p>'
