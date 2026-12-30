@@ -1,0 +1,24 @@
+const sources=["https://image-static.collegedunia.com/public/questions/neet/2025/1795089320_NEET-UG-2025-Code-46-May-4-Question-Paper.pdf","https://image-static.collegedunia.com/public/questions/jee-main/2025/1793086486_jee-main-2025-paper-1-b-e-b-tech-jan-22-shift-1-question-paper-with-solutions-pdf-solutions.pdf","https://jeeadv.ac.in/past_qps/2007_1.pdf","https://jeeadv.ac.in/past_qps/2008_1.pdf"]
+const labels=['NEET 2025 · Code 46','JEE Main 2025 · 22 Jan S1','IIT-JEE 2007 · P1','IIT-JEE 2008 · P1']
+const bank=[
+[0,1,'Physics','For P = a³b²/(c√d), the respective percentage errors are 1, 3, 2 and 4. Find the maximum percentage error in P.','2%|13%|15%|10%',1,'Add absolute weighted errors. 3 + 6 + 2 + 2 = 13%.'],
+[0,2,'Physics','A third polariser sits 22.5° from the first between crossed polarisers. What fraction of the light emerging from the first exits the last?','¼|⅛|½|1/16',1,'Malus’s law twice gives cos²θ sin²θ = sin²(45°)/4 = ⅛.'],
+[0,3,'Physics','Two circular loops carry 2 A each. Their radii are in ratio 1 to 2. Compare their magnetic moments.','1 to 2|2 to 1|4 to 1|1 to 4',3,'Magnetic moment equals current times area, so it scales with radius squared.'],
+[0,13,'Physics','An object weighs 48 N at Earth’s surface. Find its weight one third of an Earth radius above the surface.','36 N|27 N|16 N|32 N',1,'Inverse square scaling gives 48 × (3/4)² = 27 N.'],
+[0,46,'Chemistry','Evaluate I. Ferromagnetism can be viewed as extreme paramagnetism. II. Cr²⁺ and Nd³⁺ have equal numbers of unpaired electrons.','Both true|I only|II only|Neither',1,'I holds. Cr²⁺ has four unpaired 3d electrons and Nd³⁺ has three unpaired 4f electrons.'],
+[0,129,'Biology','Which amino acids occur abundantly in histones?','Glycine and alanine|Lysine and arginine|Aspartate and glutamate|Valine and leucine',1,'Basic side chains help histones bind negatively charged DNA.'],
+[0,144,'Biology','Which engineered organism did Eli Lilly use for human insulin production?','E. coli|Yeast|Bacillus subtilis|Agrobacterium',0,'Engineered E. coli produced the two peptide chains separately.'],
+[0,145,'Biology','What pattern typically results when multiple genes contribute additively to one trait?','Strict maternal inheritance|Y linkage|Continuous variation|Only two distinct classes',2,'Many allele combinations produce a range of phenotypes.'],
+[1,2,'Mathematics','A hyperbola through (1,6) has foci (1,14) and (1,−12). Find its latus rectum length.','24|144/5|288/5|26',2,'The centre is (1,1), a = 5 and c = 13. Thus b² = 144 and 2b²/a = 288/5.'],
+[1,5,'Mathematics','Count distinct reduced positive proper fractions with denominator at most 10.','30|31|32|45',1,'For denominators 2 through 10 the counts are 1, 2, 2, 4, 2, 6, 4, 6 and 4.'],
+[1,7,'Mathematics','Find the product of positive roots of exp(5(ln x)² + 3) = x⁸.','e³⁄⁵|e⁸⁄⁵|8/5|e²',1,'The quadratic in ln x has root sum 8/5. Exponentiating gives the product.'],
+[1,39,'Physics','I. A vernier division must always be smaller than a main division. II. The vernier constant equals the main division times the number of vernier divisions. Which hold?','Both|Only I|Only II|Neither',3,'A retrograde vernier can have larger divisions. The constant is the absolute difference between division sizes.'],
+[1,51,'Chemistry','Which electrolyte gives peroxodisulfuric acid on electrolysis?','Concentrated H₂SO₄|Dilute H₂SO₄|Dilute sodium sulfate|Dilute acidified sodium sulfate',0,'Concentrated acid favours anodic coupling of bisulfate ions.'],
+[2,1,'Physics','A metre bridge balances with X and 12 Ω. Swapping the resistors shifts balance by 20 cm. Find X if smaller than 12 Ω.','8 Ω|6 Ω|4 Ω|10 Ω',0,'The two lengths are 40 and 60 cm. X = 12 × 40/60.'],
+[2,2,'Physics','A concave mirror of focal length magnitude f forms an image that moves with a sideways observer relative to the object. Where is the object at distance x?','x = f|f < x < 2f|x = 2f|x > 2f',1,'The image is farther away than the object, placing the object between focus and centre of curvature.'],
+[3,1,'Mathematics','How do y² = 4x and x² + y² − 6x + 1 = 0 meet?','Touch once|Touch twice|Cross twice|Never meet',1,'Substitution yields (x − 1)² = 0. At x = 1 both y = ±2 give tangency.'],
+[3,2,'Mathematics','For 0 < x < 1 and θ = arccot x, simplify √(1+x²) √((x cos θ + sin θ)² − 1).','x|x/√(1+x²)|x√(1+x²)|√(1+x²)',2,'The inner sum equals √(1+x²), leaving x under the positive-root convention after simplification.'],
+[3,3,'Mathematics','Three unit edges of a parallelepiped have pairwise dot products of ½. Find its volume.','½|1/√2|√3/2|1',1,'The Gram matrix has eigenvalues 2, ½, ½. Volume is the square root of their product.']
+].map(([r,n,s,q,o,c,w])=>[s,q,o,c,w,r,n])
+function tag(i){let x=bank[i];return labels[x[5]]+' · Q'+x[6]+' · '+x[0]}
+function draw(pool,n){let arr=pool.slice();for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr.slice(0,n)}
